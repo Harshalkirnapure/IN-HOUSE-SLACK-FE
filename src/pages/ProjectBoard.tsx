@@ -1,5 +1,6 @@
 import type { Activity } from '@teamflow/shared';
 import { formatDistanceToNow } from 'date-fns';
+import { ArrowLeft, History, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 
@@ -10,6 +11,8 @@ import { AddMemberDialog } from '../components/projects/AddMemberDialog';
 import { Avatar } from '../components/ui/Avatar';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
+import { EmptyState } from '../components/ui/EmptyState';
+import { BoardSkeleton, Skeleton } from '../components/ui/Skeleton';
 import { fetchActivity } from '../features/activity/activitySlice';
 import { fetchBoard } from '../features/board/boardSlice';
 import { getSocket } from '../lib/socket';
@@ -72,15 +75,18 @@ export default function ProjectBoard() {
   if (status === 'error') {
     return (
       <Layout>
-        <p
-          role="alert"
-          className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
-        >
-          {error}
-        </p>
-        <Link to="/" className="mt-4 inline-block text-sm font-medium text-brand-600">
-          ← Back to projects
-        </Link>
+        <div className="space-y-4 rounded-xl border border-rose-200 bg-white p-5 md:p-6">
+          <p role="alert" className="text-sm font-medium text-rose-700">
+            {error}
+          </p>
+          <Link
+            to="/"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition-all duration-200 hover:border-slate-400 hover:bg-slate-50"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back to projects
+          </Link>
+        </div>
       </Layout>
     );
   }
@@ -88,49 +94,72 @@ export default function ProjectBoard() {
   if (!project || status === 'loading' || status === 'idle') {
     return (
       <Layout>
-        <p className="text-sm text-slate-500">Loading board…</p>
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-2">
+              <Skeleton className="h-3 w-24" />
+              <Skeleton className="h-7 w-48" />
+            </div>
+            <div className="flex gap-2">
+              <Skeleton className="h-10 w-24 rounded-xl" />
+              <Skeleton className="h-10 w-10 rounded-xl" />
+            </div>
+          </div>
+          <BoardSkeleton />
+        </div>
       </Layout>
     );
   }
 
   return (
     <Layout>
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <Link to="/" className="text-xs font-medium text-slate-500 hover:text-slate-700">
-            ← Projects
+      <header className="mb-5 flex flex-wrap items-start justify-between gap-3 md:mb-6 md:items-center">
+        <div className="min-w-0">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-slate-500 transition-colors duration-200 hover:text-slate-900"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            Projects
           </Link>
-          <div className="mt-1 flex items-center gap-3">
+          <div className="mt-1.5 flex min-w-0 items-center gap-2.5">
             <span
               aria-hidden="true"
-              className="h-7 w-7 rounded-lg"
+              className="h-8 w-8 shrink-0 rounded-xl shadow-sm ring-1 ring-black/5"
               style={{ backgroundColor: project.color }}
             />
-            <h1 className="text-xl font-semibold tracking-tight">{project.name}</h1>
-            <Badge tone="brand">{project.key}</Badge>
+            <h1 className="truncate text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+              {project.name}
+            </h1>
+            <Badge tone="brand" className="shrink-0">
+              {project.key}
+            </Badge>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex w-full items-center gap-2 sm:w-auto">
           <Button
             variant="secondary"
-            className="px-3 py-1.5 text-xs"
+            size="sm"
+            className="flex-1 sm:flex-none"
             onClick={() => setActivityOpen((open) => !open)}
           >
+            <History className="h-4 w-4" aria-hidden="true" />
             Activity
           </Button>
+
           <button
             type="button"
             onClick={() => setMembersOpen(true)}
-            className="flex items-center gap-2 rounded-lg px-1 py-1 hover:bg-slate-100"
             aria-label="Project members"
+            className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 shadow-sm transition-all duration-200 hover:border-slate-400 hover:bg-slate-50 sm:flex-none"
           >
             <span className="flex -space-x-1.5">
-              {project.members.map(({ user }) => (
-                <Avatar key={user._id} name={user.name} />
+              {project.members.slice(0, 3).map(({ user }) => (
+                <Avatar key={user._id} name={user.name} size="sm" />
               ))}
             </span>
-            <span className="text-xs font-medium text-slate-600">
+            <span className="truncate text-xs font-medium text-slate-600">
               Members ({project.members.length})
             </span>
           </button>
@@ -144,42 +173,58 @@ export default function ProjectBoard() {
       ) : null}
 
       {activityOpen ? (
-        <aside
-          aria-label="Project activity"
-          className="fixed right-0 top-14 z-40 h-[calc(100vh-3.5rem)] w-80 overflow-y-auto border-l border-slate-200 bg-white p-4 shadow-xl"
-        >
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-900">Activity</h2>
-            <Button
-              variant="ghost"
-              className="px-2 py-1 text-xs"
-              onClick={() => setActivityOpen(false)}
-            >
-              Close
-            </Button>
-          </div>
+        <div className="fixed inset-0 z-50">
+          <button
+            type="button"
+            aria-label="Close activity"
+            onClick={() => setActivityOpen(false)}
+            className="absolute inset-0 h-full w-full bg-slate-900/30 backdrop-blur-sm animate-fade-in md:hidden"
+          />
+          <aside
+            aria-label="Project activity"
+            className="absolute right-0 top-0 flex h-full w-full max-w-sm flex-col border-l border-slate-200 bg-white shadow-2xl animate-slide-in-right"
+          >
+            <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+              <h2 className="section-title">Activity</h2>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setActivityOpen(false)}
+                aria-label="Close activity"
+              >
+                Close
+              </Button>
+            </div>
 
-          <ul className="mt-3 space-y-3">
-            {activity.length === 0 ? (
-              <li className="text-xs text-slate-500">Nothing has happened yet.</li>
-            ) : (
-              activity.map((item) => (
-                <li key={item._id} className="flex gap-2">
-                  <Avatar name={item.actor.name} size="sm" />
-                  <div className="min-w-0">
-                    <p className="text-xs text-slate-700">
-                      <span className="font-medium text-slate-900">{item.actor.name}</span>{' '}
-                      {describeActivity(item)}
-                    </p>
-                    <p className="text-[11px] text-slate-400">
-                      {formatDistanceToNow(new Date(item.createdAt), { addSuffix: true })}
-                    </p>
-                  </div>
-                </li>
-              ))
-            )}
-          </ul>
-        </aside>
+            <div className="scroll-slim flex-1 overflow-y-auto p-4">
+              {activity.length === 0 ? (
+                <EmptyState
+                  icon={UserPlus}
+                  title="Nothing has happened yet"
+                  description="Task changes and new members show up here."
+                  className="border-0 bg-transparent px-2 py-8"
+                />
+              ) : (
+                <ul className="space-y-4">
+                  {activity.map((item) => (
+                    <li key={item._id} className="flex gap-2.5">
+                      <Avatar name={item.actor.name} size="sm" />
+                      <div className="min-w-0">
+                        <p className="text-xs leading-5 text-slate-700">
+                          <span className="font-semibold text-slate-900">{item.actor.name}</span>{' '}
+                          {describeActivity(item)}
+                        </p>
+                        <p className="text-[11px] text-slate-400">
+                          {formatDistanceToNow(new Date(item.createdAt), { addSuffix: true })}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </aside>
+        </div>
       ) : null}
     </Layout>
   );

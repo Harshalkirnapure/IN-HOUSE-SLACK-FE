@@ -13,7 +13,10 @@ import ResetPassword from './pages/ResetPassword';
 
 function FullPageSpinner() {
   return (
-    <main className="flex min-h-full items-center justify-center">
+    <main className="flex min-h-full flex-col items-center justify-center gap-4 bg-slate-50">
+      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-lg font-bold text-white shadow-card">
+        T
+      </span>
       <span
         role="status"
         aria-label="Loading"

@@ -11,6 +11,7 @@ import {
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import type { Project, Task } from '@teamflow/shared';
+import { CheckCircle2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
@@ -135,10 +136,12 @@ export function Board({
         onDragEnd={handleDragEnd}
         onDragCancel={handleDragCancel}
       >
+        {/* Snap-scrolling rail on phones, plain row from md up. Negative margin
+            lets the first card line up with the page gutter while scrolling. */}
         <div
           aria-label={`${project.name} board`}
           role="group"
-          className="flex items-start gap-4 overflow-x-auto pb-6"
+          className="scroll-slim -mx-4 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto px-4 pb-4 md:mx-0 md:snap-none md:gap-4 md:px-0 md:pb-6"
         >
           {columns.map((column) => (
             <Column
@@ -179,9 +182,10 @@ export function Board({
       {toast ? (
         <div
           role="status"
-          className="fixed bottom-6 right-6 z-50 rounded-lg bg-slate-900 px-4 py-2 text-sm text-white shadow-lg"
+          className="fixed bottom-4 left-1/2 z-50 flex w-[min(22rem,calc(100vw-2rem))] -translate-x-1/2 items-center gap-2.5 rounded-xl bg-slate-900 px-4 py-3 text-sm text-white shadow-card-hover animate-slide-up md:bottom-6"
         >
-          {toast}
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+          <span className="min-w-0 break-words">{toast}</span>
         </div>
       ) : null}
     </>

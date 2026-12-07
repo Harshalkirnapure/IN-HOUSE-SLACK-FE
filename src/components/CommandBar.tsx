@@ -1,4 +1,5 @@
 import type { BoardData, Priority, Project, Task, User } from '@teamflow/shared';
+import { FolderKanban, Search, UserRound } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 
 import { useAppDispatch, useAppSelector } from '../app/hooks';
@@ -224,94 +225,111 @@ export function CommandBar() {
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-start justify-center bg-slate-900/30 p-4 pt-24"
+      className="fixed inset-0 z-[60] flex items-start justify-center bg-slate-900/40 p-4 pt-20 backdrop-blur-sm animate-fade-in sm:pt-28"
       onClick={() => setOpen(false)}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Command bar"
-        className="w-full max-w-xl rounded-xl border border-slate-200 bg-white p-4 shadow-2xl"
+        className="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl animate-slide-up"
         onClick={(event) => event.stopPropagation()}
       >
         <form onSubmit={(event) => void handleSubmit(event)}>
-          <input
-            ref={inputRef}
-            value={value}
-            onChange={(event) => {
-              setValue(event.target.value);
-              setError(null);
-            }}
-            placeholder="Create task: fix login #Realtime @Linus !high tomorrow"
-            aria-label="Command"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
-          />
+          <div className="flex items-center gap-3 border-b border-slate-100 px-4">
+            <Search className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+            <input
+              ref={inputRef}
+              value={value}
+              onChange={(event) => {
+                setValue(event.target.value);
+                setError(null);
+              }}
+              placeholder="fix login #Realtime @Linus !high tomorrow"
+              aria-label="Command"
+              className="h-14 w-full bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-400 md:text-sm"
+            />
+            <kbd className="hidden shrink-0 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 sm:block">
+              Esc
+            </kbd>
+          </div>
 
-          {error ? (
-            <p role="alert" className="mt-2 text-xs text-rose-600">
-              {error}
+          <div className="space-y-3 p-4">
+            {error ? (
+              <p
+                role="alert"
+                className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
+              >
+                {error}
+              </p>
+            ) : null}
+
+            <p className="truncate text-xs text-slate-500">
+              {parsed.title ? (
+                <span className="font-medium text-slate-800">{parsed.title}</span>
+              ) : (
+                'Title'
+              )}
+              {parsed.project ? ` · #${parsed.project}` : ''}
+              {parsed.users.length > 0 ? ` · @${parsed.users.join(' @')}` : ''}
+              {` · !${parsed.priority ?? 'medium'}`}
+              {parsed.due ? ` · due ${parsed.due.toISOString().slice(0, 10)}` : ''}
             </p>
-          ) : null}
 
-          <p className="mt-2 text-xs text-slate-500">
-            {parsed.title ? (
-              <span className="font-medium text-slate-700">{parsed.title}</span>
-            ) : (
-              'Title'
-            )}
-            {parsed.project ? ` · #${parsed.project}` : ''}
-            {parsed.users.length > 0 ? ` · @${parsed.users.join(' @')}` : ''}
-            {` · !${parsed.priority ?? 'medium'}`}
-            {parsed.due ? ` · due ${parsed.due.toISOString().slice(0, 10)}` : ''}
-          </p>
-
-          {projectMatches.length > 0 || userMatches.length > 0 ? (
-            <div className="mt-3 space-y-2">
-              {projectMatches.length > 0 ? (
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                    Projects
-                  </p>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    {projectMatches.map((project) => (
-                      <button
-                        key={project._id}
-                        type="button"
-                        onClick={() => applySuggestion(`#${project.key}`)}
-                        className="rounded-full border border-slate-200 px-2 py-0.5 text-xs text-slate-600 hover:border-brand-300 hover:text-brand-700"
-                      >
-                        {project.name} · {project.key}
-                      </button>
-                    ))}
+            {projectMatches.length > 0 || userMatches.length > 0 ? (
+              <div className="space-y-3">
+                {projectMatches.length > 0 ? (
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                      Projects
+                    </p>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {projectMatches.map((project) => (
+                        <button
+                          key={project._id}
+                          type="button"
+                          onClick={() => applySuggestion(`#${project.key}`)}
+                          className="inline-flex min-h-[34px] max-w-full items-center gap-1.5 rounded-full border border-slate-200 px-2.5 text-xs text-slate-600 transition-all duration-200 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
+                        >
+                          <FolderKanban className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span className="truncate">
+                            {project.name} · {project.key}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ) : null}
+                ) : null}
 
-              {userMatches.length > 0 ? (
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                    People
-                  </p>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    {userMatches.map((user) => (
-                      <button
-                        key={user._id}
-                        type="button"
-                        onClick={() => applySuggestion(`@${user.name.split(' ')[0]}`)}
-                        className="rounded-full border border-slate-200 px-2 py-0.5 text-xs text-slate-600 hover:border-brand-300 hover:text-brand-700"
-                      >
-                        {user.name}
-                      </button>
-                    ))}
+                {userMatches.length > 0 ? (
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                      People
+                    </p>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {userMatches.map((user) => (
+                        <button
+                          key={user._id}
+                          type="button"
+                          onClick={() => applySuggestion(`@${user.name.split(' ')[0]}`)}
+                          className="inline-flex min-h-[34px] max-w-full items-center gap-1.5 rounded-full border border-slate-200 px-2.5 text-xs text-slate-600 transition-all duration-200 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
+                        >
+                          <UserRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span className="truncate">{user.name}</span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ) : null}
-            </div>
-          ) : null}
+                ) : null}
+              </div>
+            ) : null}
+          </div>
 
-          <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400">
-            <span>#project · @person · !priority · tomorrow</span>
-            <span>{submitting ? 'Creating…' : 'Enter to create · Esc to close'}</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/80 px-4 py-2.5 text-[11px] text-slate-500">
+            <span className="truncate">#project · @person · !priority · tomorrow</span>
+            <span className="font-medium text-slate-600">
+              {submitting ? 'Creating…' : 'Enter to create · Esc to close'}
+            </span>
           </div>
         </form>
       </div>

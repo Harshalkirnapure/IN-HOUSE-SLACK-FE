@@ -31,7 +31,7 @@ export function SortableTaskCard({ onOpen, ...card }: SortableTaskCardProps) {
       tabIndex={0}
       aria-label={`Open task ${card.title}`}
       className={clsx(
-        'cursor-grab rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand-300',
+        'cursor-grab touch-manipulation rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-100',
         isDragging && 'opacity-40',
       )}
     >

@@ -27,9 +27,15 @@ function toneFor(name: string): string {
 interface AvatarProps {
   name: string;
   title?: string;
-  size?: 'sm' | 'md';
+  size?: 'sm' | 'md' | 'lg';
   className?: string;
 }
+
+const SIZES: Record<NonNullable<AvatarProps['size']>, string> = {
+  sm: 'h-7 w-7 text-[10px]',
+  md: 'h-9 w-9 text-xs',
+  lg: 'h-11 w-11 text-sm',
+};
 
 export function Avatar({ name, title, size = 'md', className }: AvatarProps) {
   return (
@@ -37,8 +43,8 @@ export function Avatar({ name, title, size = 'md', className }: AvatarProps) {
       title={title ?? name}
       aria-label={name}
       className={clsx(
-        'inline-flex items-center justify-center rounded-full font-semibold text-white ring-2 ring-white',
-        size === 'sm' ? 'h-6 w-6 text-[10px]' : 'h-8 w-8 text-xs',
+        'inline-flex shrink-0 items-center justify-center rounded-full font-semibold uppercase text-white ring-2 ring-white shadow-sm',
+        SIZES[size],
         toneFor(name),
         className,
       )}

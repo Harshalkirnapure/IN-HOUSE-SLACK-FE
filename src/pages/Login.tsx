@@ -1,8 +1,10 @@
 import { loginSchema } from '@teamflow/shared';
+import { AlertCircle } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { useAppDispatch, useAppSelector } from '../app/hooks';
+import { AuthShell } from '../components/auth/AuthShell';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { loginUser } from '../features/auth/authSlice';
@@ -48,54 +50,53 @@ export default function Login() {
   }
 
   return (
-    <main className="flex min-h-full items-center justify-center px-6 py-16">
-      <section className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <header className="mb-8">
-          <h1 className="text-2xl font-semibold tracking-tight">Welcome back</h1>
-          <p className="mt-1 text-sm text-slate-500">Sign in to your TeamFlow workspace.</p>
-        </header>
-
-        {serverError ? (
-          <p
-            role="alert"
-            className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
-          >
-            {serverError}
-          </p>
-        ) : null}
-
-        <form className="space-y-4" onSubmit={handleSubmit} noValidate>
-          <Input
-            id="email"
-            label="Email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            error={errors.email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-          <Input
-            id="password"
-            label="Password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            error={errors.password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-
-          <Button type="submit" className="w-full" loading={submitting}>
-            Sign in
-          </Button>
-        </form>
-
-        <p className="mt-6 text-sm text-slate-600">
-          New here?{' '}
-          <Link className="font-medium text-brand-600 hover:text-brand-700" to="/register">
-            Create an account
-          </Link>
+    <AuthShell title="Welcome back" subtitle="Sign in to your TeamFlow workspace.">
+      {serverError ? (
+        <p
+          role="alert"
+          className="mb-5 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-700"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="min-w-0 break-words">{serverError}</span>
         </p>
-      </section>
-    </main>
+      ) : null}
+
+      <form className="space-y-4" onSubmit={handleSubmit} noValidate>
+        <Input
+          id="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@company.com"
+          value={email}
+          error={errors.email}
+          onChange={(event) => setEmail(event.target.value)}
+        />
+        <Input
+          id="password"
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          placeholder="••••••••"
+          value={password}
+          error={errors.password}
+          onChange={(event) => setPassword(event.target.value)}
+        />
+
+        <Button type="submit" size="lg" className="w-full" loading={submitting}>
+          Sign in
+        </Button>
+      </form>
+
+      <p className="mt-6 text-center text-sm text-slate-600">
+        New here?{' '}
+        <Link
+          className="font-semibold text-brand-600 underline-offset-4 transition-colors duration-200 hover:text-brand-700 hover:underline"
+          to="/register"
+        >
+          Create an account
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

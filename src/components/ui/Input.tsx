@@ -5,34 +5,37 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   id: string;
   label: string;
   error?: string;
+  hint?: string;
 }
 
+// Shared with every <select>/<textarea> in the app so all controls match.
+export const controlClass = 'control';
+export const controlErrorClass = 'control-error';
+
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { id, label, error, className, ...props },
+  { id, label, error, hint, className, ...props },
   ref,
 ) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-slate-700">
+      <label htmlFor={id} className="field-label">
         {label}
       </label>
       <input
         id={id}
         ref={ref}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
-        className={clsx(
-          'w-full rounded-lg border bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:ring-2',
-          error
-            ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-            : 'border-slate-300 focus:border-brand-500 focus:ring-brand-100',
-          className,
-        )}
+        aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
+        className={clsx(controlClass, error && controlErrorClass, className)}
         {...props}
       />
       {error ? (
-        <p id={`${id}-error`} className="text-xs text-rose-600">
+        <p id={`${id}-error`} role="alert" className="text-xs font-medium text-rose-600">
           {error}
+        </p>
+      ) : hint ? (
+        <p id={`${id}-hint`} className="text-xs text-slate-500">
+          {hint}
         </p>
       ) : null}
     </div>

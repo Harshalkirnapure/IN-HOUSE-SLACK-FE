@@ -1,3 +1,4 @@
+import { AlertTriangle, X } from 'lucide-react';
 import { useEffect } from 'react';
 
 import { useAppDispatch, useAppSelector } from '../app/hooks';
@@ -14,16 +15,19 @@ function ErrorToast({ error }: { error: GlobalError }) {
   return (
     <div
       role="alert"
-      className="pointer-events-auto flex w-80 items-start gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 shadow-lg"
+      className="pointer-events-auto flex w-full items-start gap-3 rounded-xl border border-rose-200 bg-white p-3 text-sm text-rose-900 shadow-card-hover animate-slide-up"
     >
-      <span className="min-w-0 flex-1">{error.message}</span>
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-50 text-rose-600">
+        <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1 break-words pt-1.5">{error.message}</span>
       <button
         type="button"
         aria-label="Dismiss error"
         onClick={() => dispatch(errorDismissed(error.id))}
-        className="shrink-0 rounded px-1 text-rose-500 transition hover:bg-rose-100 hover:text-rose-700"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-rose-500 transition-all duration-200 hover:bg-rose-50 hover:text-rose-700"
       >
-        ×
+        <X className="h-4 w-4" aria-hidden="true" />
       </button>
     </div>
   );
@@ -36,7 +40,7 @@ export function GlobalErrorToasts() {
   if (errors.length === 0) return null;
 
   return (
-    <div className="pointer-events-none fixed bottom-6 left-6 z-[70] flex flex-col gap-2">
+    <div className="pointer-events-none fixed bottom-4 left-4 z-[70] flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2 md:bottom-6 md:left-6">
       {errors.map((error) => (
         <ErrorToast key={error.id} error={error} />
       ))}

@@ -1,13 +1,15 @@
 import type { Project } from '@teamflow/shared';
 import { canManageProject, PROJECT_ROLES, ROLE_REQUIRED } from '@teamflow/shared';
+import { AlertTriangle, KeyRound, RefreshCw, Users } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import type { ApiFailure } from '../../features/auth/authSlice';
 import { addMember, issuePasswordReset } from '../../features/board/boardSlice';
 import { Avatar } from '../ui/Avatar';
+import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
-import { Input } from '../ui/Input';
+import { Input, controlClass } from '../ui/Input';
 import { Modal } from '../ui/Modal';
 
 interface AddMemberDialogProps {
@@ -96,51 +98,73 @@ export function AddMemberDialog({ project, onClose }: AddMemberDialogProps) {
 
   return (
     <Modal labelledBy="members-dialog-title" onClose={onClose}>
-      <h2 id="members-dialog-title" className="text-lg font-semibold tracking-tight">
-        Members
-      </h2>
+      <div className="pr-10">
+        <h2
+          id="members-dialog-title"
+          className="flex items-center gap-2 text-lg font-semibold tracking-tight text-slate-900"
+        >
+          <Users className="h-4 w-4 text-slate-400" aria-hidden="true" />
+          Members
+        </h2>
+        <p className="mt-0.5 truncate text-xs text-slate-500">{project.name}</p>
+      </div>
 
       <ul className="mt-4 space-y-2">
         {project.members.map(({ user, role: memberRole }) => (
-          <li key={user._id} className="flex items-center gap-2">
+          <li
+            key={user._id}
+            className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5"
+          >
             <Avatar name={user.name} size="sm" />
-            <span className="truncate text-sm text-slate-700">{user.name}</span>
+            <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-800">
+              {user.name}
+            </span>
+
             {canManage && memberRole !== 'owner' && user._id !== currentUserId ? (
               <button
                 type="button"
-                className="ml-auto text-xs font-medium text-brand-600 hover:text-brand-700 disabled:text-slate-400"
+                className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-brand-600 transition-all duration-200 hover:bg-brand-50 hover:text-brand-700 disabled:opacity-50"
                 disabled={resettingId !== null}
                 aria-label={`Reset access for ${user.name}`}
                 onClick={() => void handleResetAccess(user._id, user.name)}
               >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${resettingId === user._id ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                />
                 {resettingId === user._id ? 'Issuing…' : 'Reset access'}
               </button>
             ) : null}
-            <span
-              className={`text-[11px] uppercase tracking-wide text-slate-400 ${
-                canManage && memberRole !== 'owner' && user._id !== currentUserId ? '' : 'ml-auto'
-              }`}
+
+            <Badge
+              tone={
+                memberRole === 'owner' ? 'brand' : memberRole === 'admin' ? 'success' : 'neutral'
+              }
+              className="shrink-0"
             >
               {memberRole}
-            </span>
+            </Badge>
           </li>
         ))}
       </ul>
 
       {grant ? (
-        <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-3 text-sm text-amber-900">
-          <p className="font-medium">Reset token for {grant.name}</p>
+        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-900">
+          <p className="flex items-center gap-2 font-semibold">
+            <KeyRound className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Reset token for {grant.name}
+          </p>
           <p className="mt-1 text-xs">
             Shown once — it cannot be looked up again. Expires{' '}
             {new Date(grant.expiresAt).toLocaleString()}. Share it privately; they set their own
-            password at <span className="font-medium">/reset</span>.
+            password at <span className="font-semibold">/reset</span>.
           </p>
-          <code className="mt-2 block break-all rounded bg-white/70 px-2 py-1 font-mono text-xs">
+          <code className="mt-2 block break-all rounded-lg border border-amber-200 bg-white/80 px-2.5 py-2 font-mono text-xs">
             {grant.token}
           </code>
           <button
             type="button"
-            className="mt-2 text-xs font-medium text-amber-800 underline"
+            className="mt-2 text-xs font-semibold text-amber-800 underline underline-offset-2 transition-colors duration-200 hover:text-amber-900"
             onClick={() => setGrant(null)}
           >
             I have copied it
@@ -154,31 +178,35 @@ export function AddMemberDialog({ project, onClose }: AddMemberDialogProps) {
           onSubmit={handleSubmit}
           noValidate
         >
-          <Input
-            id="member-email"
-            label="Invite by email"
-            type="email"
-            value={email}
-            placeholder="teammate@example.com"
-            onChange={(event) => setEmail(event.target.value)}
-          />
+          <p className="section-title">Invite a teammate</p>
 
-          <div className="space-y-1.5">
-            <label htmlFor="member-role" className="block text-sm font-medium text-slate-700">
-              Role
-            </label>
-            <select
-              id="member-role"
-              value={role}
-              onChange={(event) => setRole(event.target.value as 'admin' | 'member')}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm capitalize shadow-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
-            >
-              {INVITABLE_ROLES.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_8rem]">
+            <Input
+              id="member-email"
+              label="Email"
+              type="email"
+              value={email}
+              placeholder="teammate@example.com"
+              onChange={(event) => setEmail(event.target.value)}
+            />
+
+            <div className="space-y-1.5">
+              <label htmlFor="member-role" className="field-label">
+                Role
+              </label>
+              <select
+                id="member-role"
+                value={role}
+                onChange={(event) => setRole(event.target.value as 'admin' | 'member')}
+                className={`${controlClass} capitalize`}
+              >
+                {INVITABLE_ROLES.map((value) => (
+                  <option key={value} value={value}>
+                    {value}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           <p className="text-xs text-slate-500">
@@ -188,17 +216,24 @@ export function AddMemberDialog({ project, onClose }: AddMemberDialogProps) {
           {error ? (
             <p
               role="alert"
-              className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
+              className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-700"
             >
-              {error}
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 break-words">{error}</span>
             </p>
           ) : null}
 
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="secondary" onClick={onClose} disabled={adding}>
+          <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full sm:w-auto"
+              onClick={onClose}
+              disabled={adding}
+            >
               Done
             </Button>
-            <Button type="submit" loading={adding}>
+            <Button type="submit" className="w-full sm:w-auto" loading={adding}>
               Add member
             </Button>
           </div>
@@ -209,7 +244,12 @@ export function AddMemberDialog({ project, onClose }: AddMemberDialogProps) {
             Only project owners and admins can invite people. Ask one of them to add a teammate.
           </p>
           <div className="flex justify-end">
-            <Button type="button" variant="secondary" onClick={onClose}>
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full sm:w-auto"
+              onClick={onClose}
+            >
               Done
             </Button>
           </div>
