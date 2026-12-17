@@ -1,12 +1,11 @@
 import type { Activity } from '@teamflow/shared';
 import { formatDistanceToNow } from 'date-fns';
 import { ArrowLeft, History, UserPlus } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 
 import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { Layout } from '../components/Layout';
-import { Board } from '../components/board/Board';
 import { AddMemberDialog } from '../components/projects/AddMemberDialog';
 import { Avatar } from '../components/ui/Avatar';
 import { Badge } from '../components/ui/Badge';
@@ -18,6 +17,11 @@ import { fetchBoard } from '../features/board/boardSlice';
 import { getSocket } from '../lib/socket';
 
 const NO_ACTIVITY: Activity[] = [];
+
+// The board carries drag-and-drop, which no other screen needs.
+const Board = lazy(() =>
+  import('../components/board/Board').then((module) => ({ default: module.Board })),
+);
 
 function describeActivity(activity: Activity): string {
   const title = typeof activity.meta.title === 'string' ? activity.meta.title : 'a task';
@@ -166,7 +170,9 @@ export default function ProjectBoard() {
         </div>
       </header>
 
-      <Board project={project} initialTaskId={searchParams.get('task')} />
+      <Suspense fallback={<BoardSkeleton />}>
+        <Board project={project} initialTaskId={searchParams.get('task')} />
+      </Suspense>
 
       {membersOpen ? (
         <AddMemberDialog project={project} onClose={() => setMembersOpen(false)} />

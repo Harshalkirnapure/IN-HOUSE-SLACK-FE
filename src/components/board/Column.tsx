@@ -1,7 +1,7 @@
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { useDroppable } from '@dnd-kit/core';
 import clsx from 'clsx';
-import { Inbox, Plus } from 'lucide-react';
+import { Inbox, Plus, SearchX } from 'lucide-react';
 
 import type { Column as BoardColumn, Task } from '@teamflow/shared';
 
@@ -10,11 +10,13 @@ import { SortableTaskCard } from './SortableTaskCard';
 interface ColumnProps {
   column: BoardColumn;
   tasks: Task[];
+  /** True while a search or filter is on, so an empty column can say why. */
+  filtered?: boolean;
   onNewTask: (columnId: string) => void;
   onOpenTask: (taskId: string) => void;
 }
 
-export function Column({ column, tasks, onNewTask, onOpenTask }: ColumnProps) {
+export function Column({ column, tasks, filtered = false, onNewTask, onOpenTask }: ColumnProps) {
   const { setNodeRef, isOver } = useDroppable({
     id: column._id,
     data: { type: 'column' },
@@ -51,11 +53,19 @@ export function Column({ column, tasks, onNewTask, onOpenTask }: ColumnProps) {
       <SortableContext items={tasks.map((task) => task._id)} strategy={verticalListSortingStrategy}>
         <div className="flex min-h-[64px] flex-col gap-2">
           {tasks.length === 0 ? (
-            <div className="flex flex-col items-center gap-1.5 rounded-lg border border-dashed border-slate-300 px-3 py-6 text-center">
-              <Inbox className="h-5 w-5 text-slate-400" aria-hidden="true" />
-              <p className="text-xs font-medium text-slate-500">No tasks yet</p>
-              <p className="text-[11px] text-slate-400">Drop one here or add a new task.</p>
-            </div>
+            filtered ? (
+              <div className="flex flex-col items-center gap-1.5 rounded-lg border border-dashed border-slate-300 px-3 py-6 text-center">
+                <SearchX className="h-5 w-5 text-slate-400" aria-hidden="true" />
+                <p className="text-xs font-medium text-slate-500">No matches here</p>
+                <p className="text-[11px] text-slate-400">Clear the filters to see all tasks.</p>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center gap-1.5 rounded-lg border border-dashed border-slate-300 px-3 py-6 text-center">
+                <Inbox className="h-5 w-5 text-slate-400" aria-hidden="true" />
+                <p className="text-xs font-medium text-slate-500">No tasks yet</p>
+                <p className="text-[11px] text-slate-400">Drop one here or add a new task.</p>
+              </div>
+            )
           ) : (
             tasks.map((task) => (
               <SortableTaskCard

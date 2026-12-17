@@ -16,6 +16,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { clearToast, moveTask, selectAllTasks } from '../../features/board/boardSlice';
+import {
+  EMPTY_FILTER,
+  filterTasks,
+  isFilterActive,
+  type BoardFilter,
+} from '../../features/board/filters';
+import { BoardFilters } from './BoardFilters';
 import { Column } from './Column';
 import { TaskCard } from './TaskCard';
 import { TaskModal } from './TaskModal';
@@ -37,6 +44,7 @@ export function Board({
 
   const [modal, setModal] = useState<ModalState>(initialTaskId ? { taskId: initialTaskId } : null);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [filter, setFilter] = useState<BoardFilter>(EMPTY_FILTER);
   const justDragged = useRef(false);
 
   // Deep link from a notification: open the task once it is in the store.
@@ -49,12 +57,24 @@ export function Board({
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
+  // Drag maths always read the whole board, so hiding cards never changes a rank.
   const tasksByColumn = useMemo(() => {
     const map = new Map<string, Task[]>();
     for (const column of columns) map.set(column._id, []);
     for (const task of tasks) map.get(task.column)?.push(task);
     return map;
   }, [columns, tasks]);
+
+  const visibleTasks = useMemo(() => filterTasks(tasks, filter), [filter, tasks]);
+
+  const visibleByColumn = useMemo(() => {
+    const map = new Map<string, Task[]>();
+    for (const column of columns) map.set(column._id, []);
+    for (const task of visibleTasks) map.get(task.column)?.push(task);
+    return map;
+  }, [columns, visibleTasks]);
+
+  const filtering = isFilterActive(filter);
 
   const openTask = useCallback((taskId: string) => {
     // A drop also fires a click; don't open the modal right after a drag.
@@ -129,6 +149,14 @@ export function Board({
 
   return (
     <>
+      <BoardFilters
+        project={project}
+        filter={filter}
+        onChange={setFilter}
+        shown={visibleTasks.length}
+        total={tasks.length}
+      />
+
       <DndContext
         sensors={sensors}
         collisionDetection={closestCorners}
@@ -147,7 +175,8 @@ export function Board({
             <Column
               key={column._id}
               column={column}
-              tasks={tasksByColumn.get(column._id) ?? []}
+              tasks={visibleByColumn.get(column._id) ?? []}
+              filtered={filtering}
               onNewTask={openNewTask}
               onOpenTask={openTask}
             />
